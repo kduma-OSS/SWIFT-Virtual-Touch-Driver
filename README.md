@@ -4,6 +4,11 @@
 
 Virtual Touch is a small menu bar app. It takes the raw touch reports of a USB touchscreen and hands them to a virtual touchscreen that macOS accepts as a real one, bound to the display you choose. Your fingers then work the way they do on a display macOS supports out of the box: taps, scrolling, pinching, system gestures, the Dock and Mission Control. There is no mouse emulation involved.
 
+<p align="center">
+  <img src="docs/panel-ready.png" width="377" alt="The Virtual Touch panel under its menu bar icon: a touchscreen and a display are chosen and the Start button is ready">
+  <img src="docs/panel-active.png" width="377" alt="The same panel while it is forwarding touch: the status reads Active and the button reads Stop">
+</p>
+
 > [!WARNING]
 > Experimental. The app feeds data straight to the window server, and unexpected data there can end your login session. Save your work before the first start.
 
