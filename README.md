@@ -29,12 +29,18 @@ flowchart LR
 
 ## What works
 
-Verified on an ELO ET2770L with macOS 27.3 beta:
+Confirmed on an ELO ET2770L.
 
-- taps, long press for context menus, scrolling, pinch to zoom, dragging windows by the title bar
-- the touch-adapted interface: window buttons and menus grow under a finger (macOS 27.3 and later)
-- system gestures: switching spaces with three or four fingers, Mission Control, revealing the Dock from the screen edge
+With the current build, on the macOS 27.3 beta:
+
+- taps and scrolling
 - tapping and holding Dock icons, tapping windows and spaces in Mission Control
+- system gestures: switching spaces with three or four fingers, opening Mission Control, revealing the Dock from the screen edge
+
+With earlier builds, not rechecked since the reports were reshaped for the Dock:
+
+- the touch-adapted interface: window buttons and menus grow under a finger (27.3 beta)
+- long press for context menus, pinch to zoom, dragging windows by the title bar (27.2.1)
 
 Other panels should work when they expose a standard HID Touch Screen collection with a Tip Switch and a Contact Identifier per finger and a Contact Count. None has been tried yet.
 
@@ -65,7 +71,7 @@ Start the app with `open` or from Finder, not by running the binary from a shell
 2. Click the hand icon in the menu bar and choose the touchscreen and the display it sits on.
 3. Click **Start**. On the first start, allow Virtual Touch under Privacy & Security → Accessibility.
 
-**Stop** removes the virtual touchscreen and gives the panel back to the system. If the panel is unplugged, forwarding stops on its own.
+**Stop** removes the virtual touchscreen and gives the panel back to the system. Forwarding is also meant to stop on its own when the panel is unplugged; that path has not been retested with a real unplug since it was last fixed.
 
 ## Self-test
 
@@ -77,7 +83,7 @@ build/Products/Debug/VirtualTouch.app/Contents/MacOS/VirtualTouch --selftest Fix
 
 ## Diagnostics
 
-Both settings are read when you click Start.
+Both settings are read when you click Start. Their domain is the app's bundle identifier, so use your own if you changed it.
 
 | Setting | Effect |
 | --- | --- |
