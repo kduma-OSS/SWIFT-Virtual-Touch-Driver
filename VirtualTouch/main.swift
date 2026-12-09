@@ -22,6 +22,18 @@ func runSelfTest(full: String, expected: String) -> Int32 {
     }
     let lengths = touch.inputReportLengths.map { "\($0.key.intValue): \($0.value.intValue)" }.sorted()
     print("full \(fullData.count) bytes -> touchscreen \(touch.data.count) bytes, input reports [id: length] \(lengths)")
+    print(touch.layoutDescription)
+    // The report that froze a four-finger swipe: three fingers down (ids 3, 0, 1), slot 3 zeroed.
+    var frozen = [UInt8](repeating: 0, count: 64)
+    frozen[0] = 0x10
+    for (slot, id) in [3, 0, 1].enumerated() { frozen[1 + slot * 6] = 1; frozen[2 + slot * 6] = UInt8(id) }
+    frozen[61] = 3
+    touch.tidyUnusedSlots(inReport: &frozen, length: 64, reportID: 0x10)
+    let ids = (0..<10).map { frozen[2 + $0 * 6] }
+    let tidyWorks = touch.fingerSlotCount == 10 && ids == [3, 0, 1, 2, 4, 5, 6, 7, 8, 9]
+        && (3..<10).allSatisfy { frozen[1 + $0 * 6] == 0 } && frozen[61] == 3
+    print("unused slots after tidying carry ids \(ids.dropFirst(3).map(String.init).joined(separator: ",")): \(tidyWorks ? "ok" : "WRONG")")
+    guard tidyWorks else { return 1 }
     let same = touch.data == expectedData
     print(same ? "self-test passed: identical to the verified \(expectedData.count)-byte descriptor"
                : "self-test FAILED: differs from the verified \(expectedData.count)-byte descriptor")

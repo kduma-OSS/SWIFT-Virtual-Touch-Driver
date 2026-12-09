@@ -33,6 +33,7 @@ static NSString * const kVirtualTransport = @"Virtual";
 @property (readwrite, nullable) VTPanel *panel;
 @property (readwrite, nullable) NSString *displayUUID;
 @property NSDictionary<NSNumber *, NSNumber *> *inputReportLengths;
+@property VTTouchDescriptor *touchLayout;
 - (void)handleReport:(const uint8_t *)report length:(CFIndex)length type:(IOHIDReportType)type reportID:(uint32_t)reportID;
 - (void)panelWasRemoved;
 @end
@@ -61,6 +62,7 @@ static BOOL IsVirtual(IOHIDDeviceRef device) {
     IOHIDManagerRef _manager;
     IOHIDUserDeviceRef _virtualDevice;
     NSData *_touchDescriptor;
+    FILE *_reportDump;      // diagnostics: every report from the panel, as hex
 }
 
 #pragma mark - Discovery and consent
@@ -117,6 +119,10 @@ static BOOL IsVirtual(IOHIDDeviceRef device) {
         if (reason) *reason = failure;
         return NO;
     }
+    // Diagnostics: `defaults write dev.duma.virtualtouchscreen ReportDumpPath <file>` records the
+    // panel's raw reports while forwarding.
+    NSString *dumpPath = [NSUserDefaults.standardUserDefaults stringForKey:@"ReportDumpPath"];
+    if (dumpPath.length) _reportDump = fopen(dumpPath.fileSystemRepresentation, "a");
     self.panel = panel;
     self.displayUUID = displayUUID;
     self.forwardedCount = 0;
@@ -155,6 +161,7 @@ static BOOL IsVirtual(IOHIDDeviceRef device) {
     VTTouchDescriptor *touch = [VTTouchDescriptor touchDescriptorFromReportDescriptor:descriptor reason:&descriptorFailure];
     if (!touch) return descriptorFailure ?: @"The panel's descriptor is not supported.";
     self.inputReportLengths = touch.inputReportLengths;
+    self.touchLayout = touch;
     _touchDescriptor = touch.data;
 
     // Windows-style panels power up as a mouse and only send touch reports in multi-input mode.
@@ -214,7 +221,9 @@ static BOOL IsVirtual(IOHIDDeviceRef device) {
         IOHIDUserDeviceCancel(_virtualDevice);      // released by its cancel handler
         _virtualDevice = NULL;
     }
+    if (_reportDump) { fclose(_reportDump); _reportDump = NULL; }
     _touchDescriptor = nil;
+    self.touchLayout = nil;
     self.inputReportLengths = @{};
 }
 
@@ -231,6 +240,12 @@ static BOOL IsVirtual(IOHIDDeviceRef device) {
 
 - (void)handleReport:(const uint8_t *)report length:(CFIndex)length type:(IOHIDReportType)type reportID:(uint32_t)reportID {
     if (!_virtualDevice) return;
+    if (_reportDump) {
+        fprintf(_reportDump, "%.3f %d %02x %ld", CFAbsoluteTimeGetCurrent(), (int)type, reportID, (long)length);
+        for (CFIndex i = 0; i < length; i++) fprintf(_reportDump, "%s%02x", i ? "" : " ", report[i]);
+        fputc('\n', _reportDump);
+        fflush(_reportDump);
+    }
     // Only well-formed touch reports of the touchscreen collection ever reach the system.
     NSNumber *expected = self.inputReportLengths[@(reportID)];
     if (type != kIOHIDReportTypeInput || expected == nil || length != expected.integerValue
@@ -238,7 +253,11 @@ static BOOL IsVirtual(IOHIDDeviceRef device) {
         self.droppedCount++;
         return;
     }
-    if (IOHIDUserDeviceHandleReportWithTimeStamp(_virtualDevice, mach_absolute_time(), report, length) == kIOReturnSuccess) {
+    uint8_t tidied[256];
+    if (length > (CFIndex)sizeof(tidied)) { self.droppedCount++; return; }
+    memcpy(tidied, report, (size_t)length);
+    [self.touchLayout tidyUnusedSlotsInReport:tidied length:(NSUInteger)length reportID:reportID];
+    if (IOHIDUserDeviceHandleReportWithTimeStamp(_virtualDevice, mach_absolute_time(), tidied, length) == kIOReturnSuccess) {
         self.forwardedCount++;
     } else {
         self.droppedCount++;
@@ -246,9 +265,13 @@ static BOOL IsVirtual(IOHIDDeviceRef device) {
 }
 
 - (void)panelWasRemoved {
-    if (!self.running) return;
-    [self stop];
-    if (self.stoppedHandler) self.stoppedHandler(@"The panel was disconnected.");
+    // Called from inside the HID manager, which still holds its lock: closing and releasing the
+    // manager here aborts the process. Finish the callback first, then tear down.
+    dispatch_async(dispatch_get_main_queue(), ^{
+        if (!self.running) return;
+        [self stop];
+        if (self.stoppedHandler) self.stoppedHandler(@"The panel was disconnected.");
+    });
 }
 
 @end
