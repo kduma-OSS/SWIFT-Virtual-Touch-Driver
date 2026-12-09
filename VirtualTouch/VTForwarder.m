@@ -63,6 +63,7 @@ static BOOL IsVirtual(IOHIDDeviceRef device) {
     IOHIDUserDeviceRef _virtualDevice;
     NSData *_touchDescriptor;
     FILE *_reportDump;      // diagnostics: every report from the panel, as hex
+    BOOL _handShape;        // reports are rewritten so that macOS sees a hand of fingers
 }
 
 #pragma mark - Discovery and consent
@@ -163,6 +164,12 @@ static BOOL IsVirtual(IOHIDDeviceRef device) {
     self.inputReportLengths = touch.inputReportLengths;
     self.touchLayout = touch;
     _touchDescriptor = touch.data;
+    // The Dock only reacts to touch events shaped as a hand of fingers; see VTDescriptor.h.
+    // For diagnostics, `defaults write dev.duma.virtualtouchscreen PlainReports -bool YES` passes
+    // the panel's descriptor and reports on as they are (the Dock then ignores touch).
+    NSData *handShaped = [NSUserDefaults.standardUserDefaults boolForKey:@"PlainReports"] ? nil : touch.handShapedData;
+    _handShape = handShaped != nil;
+    if (handShaped) _touchDescriptor = handShaped;
 
     // Windows-style panels power up as a mouse and only send touch reports in multi-input mode.
     // Feature report 7 is [report ID, device mode, device identifier] on the panels seen so far.
@@ -256,12 +263,17 @@ static BOOL IsVirtual(IOHIDDeviceRef device) {
     uint8_t tidied[256];
     if (length > (CFIndex)sizeof(tidied)) { self.droppedCount++; return; }
     memcpy(tidied, report, (size_t)length);
+    // The hand shape first: its extra contact takes a slot, and the unused slots must avoid its identifier too.
+    uint8_t followUp[256];
+    BOOL needsFollowUp = _handShape && [self.touchLayout shapeHandInReport:tidied followUp:followUp length:(NSUInteger)length reportID:reportID];
     [self.touchLayout tidyUnusedSlotsInReport:tidied length:(NSUInteger)length reportID:reportID];
+    if (needsFollowUp) [self.touchLayout tidyUnusedSlotsInReport:followUp length:(NSUInteger)length reportID:reportID];
     if (IOHIDUserDeviceHandleReportWithTimeStamp(_virtualDevice, mach_absolute_time(), tidied, length) == kIOReturnSuccess) {
         self.forwardedCount++;
     } else {
         self.droppedCount++;
     }
+    if (needsFollowUp) IOHIDUserDeviceHandleReportWithTimeStamp(_virtualDevice, mach_absolute_time(), followUp, length);
 }
 
 - (void)panelWasRemoved {

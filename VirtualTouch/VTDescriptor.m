@@ -15,6 +15,9 @@ typedef struct { NSUInteger tipByte; uint8_t tipMask; NSUInteger identifierByte;
     NSUInteger _contactCountByte;
     uint32_t _touchReportID;
     BOOL _layoutUnderstood;
+    // Hand shape: the extra contact that stays in range while fingers are down.
+    BOOL _hoverActive;
+    uint8_t _hoverSlot[64];
 }
 
 - (NSUInteger)fingerSlotCount {
@@ -51,6 +54,116 @@ typedef struct { NSUInteger tipByte; uint8_t tipMask; NSUInteger identifierByte;
         if (candidate >= 256) return;
         report[slot.identifierByte] = (uint8_t)candidate++;
     }
+}
+
+- (nullable NSData *)handShapedData {
+    const uint8_t *bytes = self.data.bytes;
+    NSUInteger length = self.data.length;
+    NSMutableData *output = [NSMutableData dataWithCapacity:length + 128];
+    uint32_t usagePage = 0, reportSize = 0, reportCount = 0, firstUsage = 0, usageCount = 0;
+    NSInteger countItem = -1;       // where the latest one-byte Report Count item sits in `output`
+    NSInteger tipInputEnd = -1;     // set while the padding after a tip switch still owes two bits
+    NSUInteger fingers = 0;
+
+    NSUInteger i = 0;
+    while (i < length) {
+        uint8_t prefix = bytes[i];
+        if (prefix == 0xFE) return nil;
+        NSUInteger size = prefix & 0x03; if (size == 3) size = 4;
+        uint8_t type = (prefix >> 2) & 0x03, tag = prefix >> 4;
+        if (i + 1 + size > length) return nil;
+        uint32_t value = 0;
+        for (NSUInteger b = 0; b < size; b++) value |= (uint32_t)bytes[i + 1 + b] << (8 * b);
+        NSUInteger itemStart = output.length;
+        [output appendBytes:bytes + i length:1 + size];
+
+        if (type == 1) {
+            if (tag == 0) usagePage = value;
+            else if (tag == 7) reportSize = value;
+            else if (tag == 9) { reportCount = value; countItem = size == 1 ? (NSInteger)itemStart : -1; }
+        } else if (type == 2) {
+            if (tag == 0 && usageCount++ == 0) firstUsage = value;
+        } else if (type == 0) {
+            if (tag == 8) {
+                BOOL isData = (value & 0x01) == 0;
+                if (isData && usageCount == 1 && usagePage == 0x0D && firstUsage == 0x42) {
+                    if (reportSize != 1 || reportCount != 1 || tipInputEnd >= 0) return nil;
+                    // Usage (In Range), Input (Data,Var,Abs), Usage (Confidence), Input (Data,Var,Abs)
+                    const uint8_t added[] = { 0x09, 0x32, 0x81, 0x02, 0x09, 0x47, 0x81, 0x02 };
+                    [output appendBytes:added length:sizeof(added)];
+                    tipInputEnd = (NSInteger)output.length;
+                    fingers++;
+                } else if (tipInputEnd >= 0) {
+                    // The item after a tip switch must be its padding; it gives up the two bits.
+                    if (isData || reportSize != 1 || reportCount < 3 || reportCount > 255 || countItem < tipInputEnd) return nil;
+                    ((uint8_t *)output.mutableBytes)[countItem + 1] = (uint8_t)(reportCount - 2);
+                    reportCount -= 2;
+                    tipInputEnd = -1;
+                }
+            }
+            usageCount = 0;
+        }
+        i += 1 + size;
+    }
+    if (tipInputEnd >= 0 || fingers == 0) return nil;
+
+    // The variant must describe reports of exactly the same lengths and finger layout.
+    VTTouchDescriptor *check = [VTTouchDescriptor touchDescriptorFromReportDescriptor:output reason:NULL];
+    if (!check || ![check.inputReportLengths isEqual:self.inputReportLengths]) return nil;
+    if (!_layoutUnderstood || fingers != _slotCount || ![check.layoutDescription isEqualToString:self.layoutDescription]) return nil;
+    return output;
+}
+
+- (BOOL)shapeHandInReport:(uint8_t *)report followUp:(uint8_t *)followUp
+                   length:(NSUInteger)length reportID:(uint32_t)reportID {
+    if (!_layoutUnderstood || reportID != _touchReportID || _contactCountByte >= length || _slotCount < 2) return NO;
+    NSUInteger count = report[_contactCountByte];
+    if (count == 0 || count > _slotCount) return NO;
+    // Finger slots are laid out one after another, each `stride` bytes long.
+    NSUInteger stride = _slots[1].tipByte - _slots[0].tipByte;
+    if (stride == 0 || stride > sizeof(_hoverSlot)) return NO;
+    for (NSUInteger i = 0; i < _slotCount; i++) {
+        VTFingerSlot slot = _slots[i];
+        if (slot.tipByte != _slots[0].tipByte + i * stride || slot.tipMask != _slots[0].tipMask || slot.tipMask > 0x20) return NO;
+        if (slot.identifierByte < slot.tipByte || slot.identifierByte >= slot.tipByte + stride) return NO;
+        if (slot.tipByte + stride > length || slot.tipByte + stride > _contactCountByte) return NO;
+    }
+    const uint8_t tip = _slots[0].tipMask, inRange = (uint8_t)(tip << 1), confidence = (uint8_t)(tip << 2);
+    const uint8_t hoverIdentifier = 0xFA;       // an identifier no panel seen so far uses for a finger
+
+    BOOL anyTouching = NO, anyLifting = NO, identifierTaken = NO;
+    for (NSUInteger i = 0; i < count; i++) {
+        uint8_t *flags = &report[_slots[i].tipByte];
+        if (*flags & tip) anyTouching = YES; else anyLifting = YES;
+        *flags |= inRange | confidence;
+        if (report[_slots[i].identifierByte] == hoverIdentifier) identifierTaken = YES;
+    }
+
+    // The extra contact: where the first finger came down, in range, a finger, never touching.
+    NSInteger hoverIndex = -1;
+    if (!identifierTaken && count < _slotCount && (_hoverActive || anyTouching)) {
+        if (!_hoverActive) {
+            memcpy(_hoverSlot, &report[_slots[0].tipByte], stride);
+            _hoverActive = YES;
+        }
+        hoverIndex = (NSInteger)count;
+        VTFingerSlot slot = _slots[count];
+        memcpy(&report[slot.tipByte], _hoverSlot, stride);
+        report[slot.tipByte] = (uint8_t)((report[slot.tipByte] & ~tip) | inRange | confidence);
+        report[slot.identifierByte] = hoverIdentifier;
+        report[_contactCountByte] = (uint8_t)(count + 1);
+    }
+
+    if (!anyLifting) return NO;
+    memcpy(followUp, report, length);
+    for (NSUInteger i = 0; i < count; i++) {
+        if (!(report[_slots[i].tipByte] & tip)) followUp[_slots[i].tipByte] &= (uint8_t)~inRange;
+    }
+    if (!anyTouching) {                          // the last finger left: the extra contact leaves too
+        if (hoverIndex >= 0) followUp[_slots[hoverIndex].tipByte] &= (uint8_t)~inRange;
+        _hoverActive = NO;
+    }
+    return YES;
 }
 
 + (nullable instancetype)touchDescriptorFromReportDescriptor:(NSData *)descriptor reason:(NSString **)reason {
