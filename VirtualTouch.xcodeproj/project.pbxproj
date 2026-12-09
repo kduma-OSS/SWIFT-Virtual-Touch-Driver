@@ -1,0 +1,38 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 56;
+	objects = {
+		AA0000000000000000000001 /* main.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000000011 /* main.swift */; };
+		AA0000000000000000000002 /* VirtualTouchApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000000014 /* VirtualTouchApp.swift */; };
+		AA0000000000000000000003 /* ForwardingModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000000015 /* ForwardingModel.swift */; };
+		AA0000000000000000000004 /* VTForwarder.m in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000000016 /* VTForwarder.m */; };
+		AA0000000000000000000005 /* VTDescriptor.m in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000000018 /* VTDescriptor.m */; };
+		AA0000000000000000000006 /* LegacyCLI.m in Sources */ = {isa = PBXBuildFile; fileRef = AA000000000000000000001A /* LegacyCLI.m */; };
+		AA0000000000000000000011 /* main.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = main.swift; sourceTree = "<group>"; };
+		AA0000000000000000000012 /* VirtualTouch.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = VirtualTouch.entitlements; sourceTree = "<group>"; };
+		AA0000000000000000000013 /* VirtualTouch.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = VirtualTouch.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		AA0000000000000000000014 /* VirtualTouchApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VirtualTouchApp.swift; sourceTree = "<group>"; };
+		AA0000000000000000000015 /* ForwardingModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ForwardingModel.swift; sourceTree = "<group>"; };
+		AA0000000000000000000016 /* VTForwarder.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = VTForwarder.m; sourceTree = "<group>"; };
+		AA0000000000000000000017 /* VTForwarder.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = VTForwarder.h; sourceTree = "<group>"; };
+		AA0000000000000000000018 /* VTDescriptor.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = VTDescriptor.m; sourceTree = "<group>"; };
+		AA0000000000000000000019 /* VTDescriptor.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = VTDescriptor.h; sourceTree = "<group>"; };
+		AA000000000000000000001A /* LegacyCLI.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = LegacyCLI.m; sourceTree = "<group>"; };
+		AA000000000000000000001B /* VirtualTouch-Bridging-Header.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = "VirtualTouch-Bridging-Header.h"; sourceTree = "<group>"; };
+		AA0000000000000000000021 = {isa = PBXGroup; children = (AA0000000000000000000023, AA0000000000000000000022); sourceTree = "<group>"; };
+		AA0000000000000000000022 /* Products */ = {isa = PBXGroup; children = (AA0000000000000000000013); name = Products; sourceTree = "<group>"; };
+		AA0000000000000000000023 /* VirtualTouch */ = {isa = PBXGroup; children = (AA0000000000000000000011, AA0000000000000000000014, AA0000000000000000000015, AA0000000000000000000017, AA0000000000000000000016, AA0000000000000000000019, AA0000000000000000000018, AA000000000000000000001A, AA000000000000000000001B, AA0000000000000000000012); path = VirtualTouch; sourceTree = "<group>"; };
+		AA0000000000000000000031 /* Sources */ = {isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files = (AA0000000000000000000001, AA0000000000000000000002, AA0000000000000000000003, AA0000000000000000000004, AA0000000000000000000005, AA0000000000000000000006); runOnlyForDeploymentPostprocessing = 0; };
+		AA0000000000000000000032 /* Frameworks */ = {isa = PBXFrameworksBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
+		AA0000000000000000000041 /* VirtualTouch */ = {isa = PBXNativeTarget; buildConfigurationList = AA0000000000000000000062; buildPhases = (AA0000000000000000000031, AA0000000000000000000032); buildRules = (); dependencies = (); name = VirtualTouch; productName = VirtualTouch; productReference = AA0000000000000000000013; productType = "com.apple.product-type.application"; };
+		AA0000000000000000000051 /* Project object */ = {isa = PBXProject; attributes = {BuildIndependentTargetsInParallel = 1; LastUpgradeCheck = 2700; }; buildConfigurationList = AA0000000000000000000061; compatibilityVersion = "Xcode 14.0"; developmentRegion = en; hasScannedForEncodings = 0; knownRegions = (en, Base); mainGroup = AA0000000000000000000021; productRefGroup = AA0000000000000000000022; projectDirPath = ""; projectRoot = ""; targets = (AA0000000000000000000041); };
+		AA0000000000000000000071 /* Debug */ = {isa = XCBuildConfiguration; buildSettings = {ALWAYS_SEARCH_USER_PATHS = NO; CLANG_ENABLE_MODULES = YES; CLANG_ENABLE_OBJC_ARC = YES; MACOSX_DEPLOYMENT_TARGET = 26.0; ONLY_ACTIVE_ARCH = YES; SDKROOT = macosx; SWIFT_VERSION = 5.0; SWIFT_OPTIMIZATION_LEVEL = "-Onone"; }; name = Debug; };
+		AA0000000000000000000072 /* Debug */ = {isa = XCBuildConfiguration; buildSettings = {CODE_SIGN_ENTITLEMENTS = VirtualTouch/VirtualTouch.entitlements; CODE_SIGN_STYLE = Automatic; DEVELOPMENT_TEAM = DZYG633H9S; ENABLE_HARDENED_RUNTIME = YES; GENERATE_INFOPLIST_FILE = YES; INFOPLIST_KEY_CFBundleDisplayName = "Virtual Touch"; INFOPLIST_KEY_LSUIElement = YES; OTHER_LDFLAGS = ("-framework", IOKit, "-framework", CoreGraphics); PRODUCT_BUNDLE_IDENTIFIER = dev.duma.virtualtouchscreen; PRODUCT_NAME = "$(TARGET_NAME)"; SWIFT_OBJC_BRIDGING_HEADER = "VirtualTouch/VirtualTouch-Bridging-Header.h"; }; name = Debug; };
+		AA0000000000000000000061 = {isa = XCConfigurationList; buildConfigurations = (AA0000000000000000000071); defaultConfigurationIsVisible = 0; defaultConfigurationName = Debug; };
+		AA0000000000000000000062 = {isa = XCConfigurationList; buildConfigurations = (AA0000000000000000000072); defaultConfigurationIsVisible = 0; defaultConfigurationName = Debug; };
+	};
+	rootObject = AA0000000000000000000051 /* Project object */;
+}

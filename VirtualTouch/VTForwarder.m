@@ -1,0 +1,254 @@
+#import "VTForwarder.h"
+#import "VTDescriptor.h"
+#import <CoreGraphics/CoreGraphics.h>
+#import <IOKit/hid/IOHIDManager.h>
+#import <IOKit/hid/IOHIDDevice.h>
+#import <IOKit/hid/IOHIDKeys.h>
+#import <IOKit/hid/IOHIDUsageTables.h>
+#import <IOKit/hidsystem/IOHIDUserDevice.h>
+#import <mach/mach_time.h>
+
+// Same identity as the command-line experiment that was verified on hardware.
+static NSString * const kVirtualProductName = @"Virtual Touch Test";
+static NSString * const kVirtualTransport = @"Virtual";
+
+@interface VTPanel ()
+@property (readwrite) NSString *name;
+@property (readwrite) NSInteger vendorID;
+@property (readwrite) NSInteger productID;
+@property (readwrite) NSInteger locationID;
+@end
+
+@implementation VTPanel
+- (NSString *)identifier {
+    return [NSString stringWithFormat:@"%04lx:%04lx@%08lx", (long)self.vendorID, (long)self.productID, (long)self.locationID];
+}
+@end
+
+
+@interface VTForwarder ()
+@property (readwrite, getter=isRunning) BOOL running;
+@property (readwrite) NSInteger forwardedCount;
+@property (readwrite) NSInteger droppedCount;
+@property (readwrite, nullable) VTPanel *panel;
+@property (readwrite, nullable) NSString *displayUUID;
+@property NSDictionary<NSNumber *, NSNumber *> *inputReportLengths;
+- (void)handleReport:(const uint8_t *)report length:(CFIndex)length type:(IOHIDReportType)type reportID:(uint32_t)reportID;
+- (void)panelWasRemoved;
+@end
+
+static void Handle_InputReport(void *context, IOReturn result, void *sender, IOHIDReportType type,
+                               uint32_t reportID, uint8_t *report, CFIndex reportLength) {
+    [(__bridge VTForwarder *)context handleReport:report length:reportLength type:type reportID:reportID];
+}
+
+static void Handle_DeviceRemoval(void *context, IOReturn result, void *sender, IOHIDDeviceRef device) {
+    [(__bridge VTForwarder *)context panelWasRemoved];
+}
+
+static NSInteger IntegerProperty(IOHIDDeviceRef device, CFStringRef key) {
+    id value = (__bridge id)IOHIDDeviceGetProperty(device, key);
+    return [value isKindOfClass:NSNumber.class] ? [value integerValue] : 0;
+}
+
+static BOOL IsVirtual(IOHIDDeviceRef device) {
+    id transport = (__bridge id)IOHIDDeviceGetProperty(device, CFSTR(kIOHIDTransportKey));
+    return [transport isKindOfClass:NSString.class] && [transport isEqualToString:kVirtualTransport];
+}
+
+
+@implementation VTForwarder {
+    IOHIDManagerRef _manager;
+    IOHIDUserDeviceRef _virtualDevice;
+    NSData *_touchDescriptor;
+}
+
+#pragma mark - Discovery and consent
+
++ (NSArray<VTPanel *> *)connectedPanels {
+    IOHIDManagerRef manager = IOHIDManagerCreate(kCFAllocatorDefault, kIOHIDOptionsTypeNone);
+    IOHIDManagerSetDeviceMatching(manager, (__bridge CFDictionaryRef)@{
+        @kIOHIDDeviceUsagePageKey: @(kHIDPage_Digitizer),
+        @kIOHIDDeviceUsageKey: @(kHIDUsage_Dig_TouchScreen),
+    });
+    NSSet *devices = CFBridgingRelease(IOHIDManagerCopyDevices(manager));
+    NSMutableArray<VTPanel *> *panels = [NSMutableArray array];
+    for (id object in devices) {
+        IOHIDDeviceRef device = (__bridge IOHIDDeviceRef)object;
+        if (IsVirtual(device)) continue;        // never offer a virtual touchscreen as a source
+        VTPanel *panel = [VTPanel new];
+        id product = (__bridge id)IOHIDDeviceGetProperty(device, CFSTR(kIOHIDProductKey));
+        NSString *name = [product isKindOfClass:NSString.class]
+            ? [product stringByTrimmingCharactersInSet:NSCharacterSet.whitespaceAndNewlineCharacterSet] : @"";
+        panel.name = name.length ? name : @"Touchscreen";
+        panel.vendorID = IntegerProperty(device, CFSTR(kIOHIDVendorIDKey));
+        panel.productID = IntegerProperty(device, CFSTR(kIOHIDProductIDKey));
+        panel.locationID = IntegerProperty(device, CFSTR(kIOHIDLocationIDKey));
+        [panels addObject:panel];
+    }
+    CFRelease(manager);
+    [panels sortUsingComparator:^NSComparisonResult(VTPanel *a, VTPanel *b) { return [a.identifier compare:b.identifier]; }];
+    return panels;
+}
+
++ (BOOL)hasPostEventAccess {
+    return CGPreflightPostEventAccess();
+}
+
++ (void)requestPostEventAccess {
+    CGRequestPostEventAccess();
+}
+
+#pragma mark - Start and stop
+
+- (BOOL)startWithPanel:(VTPanel *)panel displayUUID:(NSString *)displayUUID reason:(NSString **)reason {
+    NSString *failure = nil;
+    if (self.running) {
+        failure = @"Already forwarding.";
+    } else if ([[NSUUID alloc] initWithUUIDString:displayUUID] == nil) {
+        // WindowServer asserts on anything but a well-formed UUID string.
+        failure = @"The display has no valid identifier.";
+    } else {
+        failure = [self openPanel:panel];
+        if (!failure) failure = [self createVirtualTouchscreenForDisplayUUID:displayUUID];
+        if (failure) [self tearDown];
+    }
+    if (failure) {
+        if (reason) *reason = failure;
+        return NO;
+    }
+    self.panel = panel;
+    self.displayUUID = displayUUID;
+    self.forwardedCount = 0;
+    self.droppedCount = 0;
+    self.running = YES;
+    return YES;
+}
+
+/// Opens the real panel exclusively; returns a failure description or nil.
+- (nullable NSString *)openPanel:(VTPanel *)panel {
+    _manager = IOHIDManagerCreate(kCFAllocatorDefault, kIOHIDOptionsTypeNone);
+    IOHIDManagerSetDeviceMatching(_manager, (__bridge CFDictionaryRef)@{
+        @kIOHIDVendorIDKey: @(panel.vendorID),
+        @kIOHIDProductIDKey: @(panel.productID),
+        @kIOHIDLocationIDKey: @(panel.locationID),
+    });
+    IOHIDManagerRegisterInputReportCallback(_manager, Handle_InputReport, (__bridge void *)self);
+    IOHIDManagerRegisterDeviceRemovalCallback(_manager, Handle_DeviceRemoval, (__bridge void *)self);
+    IOHIDManagerScheduleWithRunLoop(_manager, CFRunLoopGetMain(), kCFRunLoopCommonModes);
+
+    IOReturn result = IOHIDManagerOpen(_manager, kIOHIDOptionsTypeSeizeDevice);
+    if (result != kIOReturnSuccess) {
+        return [NSString stringWithFormat:@"Could not open the panel (%#x). It may be in use, or input monitoring is not allowed.", result];
+    }
+
+    NSSet *devices = CFBridgingRelease(IOHIDManagerCopyDevices(_manager));
+    if (devices.count != 1) {
+        return devices.count == 0 ? @"The panel is not connected." : @"More than one device matches this panel.";
+    }
+    IOHIDDeviceRef device = (__bridge IOHIDDeviceRef)devices.anyObject;
+    if (IsVirtual(device)) return @"This is a virtual device, not a panel.";
+
+    id descriptor = (__bridge id)IOHIDDeviceGetProperty(device, CFSTR(kIOHIDReportDescriptorKey));
+    if (![descriptor isKindOfClass:NSData.class]) return @"The panel does not expose its report descriptor.";
+    NSString *descriptorFailure = nil;
+    VTTouchDescriptor *touch = [VTTouchDescriptor touchDescriptorFromReportDescriptor:descriptor reason:&descriptorFailure];
+    if (!touch) return descriptorFailure ?: @"The panel's descriptor is not supported.";
+    self.inputReportLengths = touch.inputReportLengths;
+    _touchDescriptor = touch.data;
+
+    // Windows-style panels power up as a mouse and only send touch reports in multi-input mode.
+    // Feature report 7 is [report ID, device mode, device identifier] on the panels seen so far.
+    uint8_t mode[3] = {0}; CFIndex length = sizeof(mode);
+    if (IOHIDDeviceGetReport(device, kIOHIDReportTypeFeature, 0x07, mode, &length) == kIOReturnSuccess
+        && length == sizeof(mode) && mode[0] == 0x07 && mode[1] != 2) {
+        uint8_t multiInput[3] = {0x07, 0x02, 0x00};
+        IOHIDDeviceSetReport(device, kIOHIDReportTypeFeature, 0x07, multiInput, sizeof(multiInput));
+    }
+    return nil;
+}
+
+- (nullable NSString *)createVirtualTouchscreenForDisplayUUID:(NSString *)displayUUID {
+    NSDictionary *properties = @{
+        @kIOHIDReportDescriptorKey: _touchDescriptor,
+        @kIOHIDVendorIDKey: @0xF0F0,
+        @kIOHIDProductIDKey: @0x7E57,
+        @kIOHIDLocationIDKey: @0x7E570001,
+        @kIOHIDProductKey: kVirtualProductName,
+        @kIOHIDManufacturerKey: @"Touch Up experiment",
+        @kIOHIDTransportKey: kVirtualTransport,
+        // Must be a string: WindowServer crashes on any other class.
+        @"displayUUID": [displayUUID copy],
+    };
+    _virtualDevice = IOHIDUserDeviceCreateWithProperties(kCFAllocatorDefault, (__bridge CFDictionaryRef)properties, 0);
+    if (!_virtualDevice) {
+        return @"macOS refused to create the virtual touchscreen. Check the app's permission and signature.";
+    }
+
+    IOHIDUserDeviceRegisterGetReportBlock(_virtualDevice, ^IOReturn(IOHIDReportType type, uint32_t reportID, uint8_t *report, CFIndex *reportLength) {
+        if (type == kIOHIDReportTypeFeature && reportID == 0x08 && *reportLength >= 2) {
+            report[0] = 0x08; report[1] = 10; *reportLength = 2;     // contact count maximum
+            return kIOReturnSuccess;
+        }
+        return kIOReturnUnsupported;
+    });
+    IOHIDUserDeviceRegisterSetReportBlock(_virtualDevice, ^IOReturn(IOHIDReportType type, uint32_t reportID, const uint8_t *report, CFIndex reportLength) {
+        return kIOReturnSuccess;
+    });
+    IOHIDUserDeviceRef device = _virtualDevice;
+    IOHIDUserDeviceSetCancelHandler(device, ^{ CFRelease(device); });
+    IOHIDUserDeviceSetDispatchQueue(device, dispatch_get_main_queue());
+    IOHIDUserDeviceActivate(device);
+    return nil;
+}
+
+- (void)tearDown {
+    if (_manager) {
+        IOHIDManagerUnscheduleFromRunLoop(_manager, CFRunLoopGetMain(), kCFRunLoopCommonModes);
+        IOHIDManagerClose(_manager, kIOHIDOptionsTypeSeizeDevice);
+        CFRelease(_manager);
+        _manager = NULL;
+    }
+    if (_virtualDevice) {
+        // Removing the device makes WindowServer cancel any touch that is still down.
+        IOHIDUserDeviceCancel(_virtualDevice);      // released by its cancel handler
+        _virtualDevice = NULL;
+    }
+    _touchDescriptor = nil;
+    self.inputReportLengths = @{};
+}
+
+- (void)stop {
+    [self tearDown];
+    self.running = NO;
+}
+
+- (void)dealloc {
+    [self tearDown];
+}
+
+#pragma mark - Events
+
+- (void)handleReport:(const uint8_t *)report length:(CFIndex)length type:(IOHIDReportType)type reportID:(uint32_t)reportID {
+    if (!_virtualDevice) return;
+    // Only well-formed touch reports of the touchscreen collection ever reach the system.
+    NSNumber *expected = self.inputReportLengths[@(reportID)];
+    if (type != kIOHIDReportTypeInput || expected == nil || length != expected.integerValue
+        || (reportID != 0 && report[0] != reportID)) {
+        self.droppedCount++;
+        return;
+    }
+    if (IOHIDUserDeviceHandleReportWithTimeStamp(_virtualDevice, mach_absolute_time(), report, length) == kIOReturnSuccess) {
+        self.forwardedCount++;
+    } else {
+        self.droppedCount++;
+    }
+}
+
+- (void)panelWasRemoved {
+    if (!self.running) return;
+    [self stop];
+    if (self.stoppedHandler) self.stoppedHandler(@"The panel was disconnected.");
+}
+
+@end
