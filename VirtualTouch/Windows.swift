@@ -89,7 +89,7 @@ class SettingsWindow: NSWindow {
     init(_ view: some View) {
         super.init(contentRect: NSRect(x: 0, y: 0, width: SettingsView.width, height: 600),
                    styleMask: [.titled, .closable, .miniaturizable, .fullSizeContentView], backing: .buffered, defer: false)
-        title = "Virtual Touch Settings"
+        title = String(localized: "Virtual Touch Settings")
         titleVisibility = .hidden
         titlebarAppearsTransparent = true
         titlebarSeparatorStyle = .none
@@ -206,7 +206,7 @@ final class MenuBarController: NSObject, NSWindowDelegate {
         }
         if state != .on { spots = [] }
         drawIcon(state)
-        item.button?.setAccessibilityLabel("Virtual Touch, \(text)")
+        item.button?.setAccessibilityLabel(String(localized: "Virtual Touch, \(text)"))
     }
 
     /// Sets the icon's picture, and only when it would differ from the one that is there.
@@ -362,12 +362,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     private func mainMenu() -> NSMenu {
         let app = NSMenu()
-        app.addItem(withTitle: "Settings…", action: #selector(showSettings(_:)), keyEquivalent: ",").target = self
+        app.addItem(withTitle: String(localized: "Settings…"), action: #selector(showSettings(_:)), keyEquivalent: ",").target = self
         app.addItem(.separator())
-        app.addItem(withTitle: "Quit Virtual Touch", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
-        let window = NSMenu(title: "Window")
-        window.addItem(withTitle: "Minimize", action: #selector(NSWindow.performMiniaturize(_:)), keyEquivalent: "m")
-        window.addItem(withTitle: "Close", action: #selector(NSWindow.performClose(_:)), keyEquivalent: "w")
+        app.addItem(withTitle: String(localized: "Quit Virtual Touch"), action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
+        let window = NSMenu(title: String(localized: "Window"))
+        window.addItem(withTitle: String(localized: "Minimize"), action: #selector(NSWindow.performMiniaturize(_:)), keyEquivalent: "m")
+        window.addItem(withTitle: String(localized: "Close"), action: #selector(NSWindow.performClose(_:)), keyEquivalent: "w")
         let main = NSMenu()
         for menu in [app, window] {
             let item = NSMenuItem()

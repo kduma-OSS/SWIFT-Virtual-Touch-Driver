@@ -1,0 +1,696 @@
+{
+  "sourceLanguage": "en",
+  "strings": {
+    "Touchscreen": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "触摸屏"
+          }
+        }
+      }
+    },
+    "None connected": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "未连接"
+          }
+        }
+      }
+    },
+    "Display": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "显示器"
+          }
+        }
+      }
+    },
+    "Choose a display": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "请选择显示器"
+          }
+        }
+      }
+    },
+    "Turn touch off to change these.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "关闭触摸后才能更改这些选项。"
+          }
+        }
+      }
+    },
+    "Startup": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "启动"
+          }
+        }
+      }
+    },
+    "Touch comes on when Virtual Touch opens and when the touchscreen is connected. After an unexpected shutdown it stays off until you turn it on.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Virtual Touch 打开时或触摸屏连接时将自动开启触摸。上次异常关机后，触摸会保持关闭，直到你手动开启。"
+          }
+        }
+      }
+    },
+    "Open at login": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "登录时打开"
+          }
+        }
+      }
+    },
+    "Turn touch on automatically": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "自动开启触摸"
+          }
+        }
+      }
+    },
+    "Diagnostics": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "诊断"
+          }
+        }
+      }
+    },
+    "Virtual Touch sees a permission only after it is quit and reopened.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Virtual Touch 必须退出并重新打开后，才能读取到权限变化。"
+          }
+        }
+      }
+    },
+    "Allowed": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已允许"
+          }
+        }
+      }
+    },
+    "Allow…": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "允许…"
+          }
+        }
+      }
+    },
+    "Reports passed on": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已转发的报告"
+          }
+        }
+      }
+    },
+    "Reports dropped": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已丢弃的报告"
+          }
+        }
+      }
+    },
+    "View on GitHub": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在 GitHub 上查看"
+          }
+        }
+      }
+    },
+    "Virtual Touch": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Virtual Touch"
+          }
+        }
+      }
+    },
+    "Settings…": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "设置…"
+          }
+        }
+      }
+    },
+    "Quit": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "退出"
+          }
+        }
+      }
+    },
+    "Touch": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "触摸"
+          }
+        }
+      }
+    },
+    "Open System Settings…": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "打开系统设置…"
+          }
+        }
+      }
+    },
+    "Quit Touch Up": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "退出 Touch Up"
+          }
+        }
+      }
+    },
+    "Open Settings…": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "打开设置…"
+          }
+        }
+      }
+    },
+    "Virtual Touch Settings": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Virtual Touch 设置"
+          }
+        }
+      }
+    },
+    "Window": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "窗口"
+          }
+        }
+      }
+    },
+    "Minimize": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "最小化"
+          }
+        }
+      }
+    },
+    "Close": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "关闭"
+          }
+        }
+      }
+    },
+    "Quit Virtual Touch": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "退出 Virtual Touch"
+          }
+        }
+      }
+    },
+    "Touch is off": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "触摸已关闭"
+          }
+        }
+      }
+    },
+    "Touch is on": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "触摸已开启"
+          }
+        }
+      }
+    },
+    "Turning on…": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "正在开启…"
+          }
+        }
+      }
+    },
+    "Needs permission": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "需要权限"
+          }
+        }
+      }
+    },
+    "Touch Up is in the way": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Touch Up 正在占用触摸屏"
+          }
+        }
+      }
+    },
+    "No touchscreen connected": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "未连接触摸屏"
+          }
+        }
+      }
+    },
+    "Waiting for the touchscreen": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "等待触摸屏…"
+          }
+        }
+      }
+    },
+    "No display chosen": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "未选择显示器"
+          }
+        }
+      }
+    },
+    "Waiting for the display": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "等待显示器…"
+          }
+        }
+      }
+    },
+    "Couldn't turn on": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "无法开启触摸"
+          }
+        }
+      }
+    },
+    "Virtual Touch, %@": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Virtual Touch，%@"
+          }
+        }
+      }
+    },
+    "Allow Virtual Touch under Privacy & Security → %@ so it can create the touchscreen, then quit and reopen Virtual Touch.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "请在“隐私与安全性 → %@”中允许 Virtual Touch，以便它创建虚拟触摸屏，然后退出并重新打开 Virtual Touch。"
+          }
+        }
+      }
+    },
+    "Input Monitoring": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "输入监控"
+          }
+        }
+      }
+    },
+    "System & App Protection Override": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "系统与 App 保护覆盖"
+          }
+        }
+      }
+    },
+    "Device Control and Data Access": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "设备控制与数据访问"
+          }
+        }
+      }
+    },
+    "Accessibility": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "辅助功能"
+          }
+        }
+      }
+    },
+    "Virtual Touch isn't allowed to read the touchscreen. Allow it under Privacy & Security → Input Monitoring, then quit and reopen Virtual Touch.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Virtual Touch 无权读取触摸屏。请在“隐私与安全性 → 输入监控”中允许它，然后退出并重新打开 Virtual Touch。"
+          }
+        }
+      }
+    },
+    "Touch was left off because Virtual Touch didn't shut down cleanly last time. Turn it on when you're ready.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "由于 Virtual Touch 上次未正常退出，本次触摸保持关闭。准备好后再手动开启。"
+          }
+        }
+      }
+    },
+    "Touch Up is using the touchscreen. Quit it to turn touch on.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Touch Up 正在使用触摸屏。退出它即可开启触摸。"
+          }
+        }
+      }
+    },
+    "Choose the touchscreen's display in Settings.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "请在设置中选择触摸屏对应的显示器。"
+          }
+        }
+      }
+    },
+    "Allow Virtual Touch under System Settings → General → Login Items.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "请在“系统设置 → 通用 → 登录项”中允许 Virtual Touch。"
+          }
+        }
+      }
+    },
+    "Couldn't prepare to turn touch on. Turn it on by hand.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "无法为开启触摸做准备。请手动开启。"
+          }
+        }
+      }
+    },
+    "Already forwarding.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已经在转发触摸。"
+          }
+        }
+      }
+    },
+    "The display has no valid identifier.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "该显示器没有有效的标识符。"
+          }
+        }
+      }
+    },
+    "The panel is not connected.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "未检测到触摸屏连接。"
+          }
+        }
+      }
+    },
+    "More than one device matches this panel.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "检测到多个与此触摸屏匹配的设备。"
+          }
+        }
+      }
+    },
+    "This is a virtual device, not a panel.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "这是虚拟设备，不是实体触摸屏。"
+          }
+        }
+      }
+    },
+    "The panel does not expose its report descriptor.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "该触摸屏未提供报告描述符。"
+          }
+        }
+      }
+    },
+    "The panel's descriptor is not supported.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "不支持该触摸屏的描述符。"
+          }
+        }
+      }
+    },
+    "macOS refused to create the virtual touchscreen. Check the app's permission and signature.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "macOS 拒绝创建虚拟触摸屏。请检查 App 权限与签名。"
+          }
+        }
+      }
+    },
+    "Virtual Touch is already running": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Virtual Touch 已在运行"
+          }
+        }
+      }
+    },
+    "Quit the copy that is running from its menu bar icon, then open this one again.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "请从菜单栏图标退出正在运行的那一份，然后再打开这一份。"
+          }
+        }
+      }
+    },
+    "Watching for the touchscreen": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "正在监视触摸屏"
+          }
+        }
+      }
+    },
+    "Couldn't open the touchscreen (%#x). Another app may be using it.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "无法打开触摸屏（%#x）。可能有其他 App 正在使用它。"
+          }
+        }
+      }
+    },
+    "The panel was disconnected.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "触摸屏已断开连接。"
+          }
+        }
+      }
+    },
+    "finger layout not understood; reports are passed on unchanged": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "未理解手指布局；报告将原样转发"
+          }
+        }
+      }
+    },
+    "The panel's descriptor has no touchscreen collection.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "该触摸屏描述符中没有触摸屏集合。"
+          }
+        }
+      }
+    },
+    "The panel's descriptor uses push/pop items, which are not supported.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "该触摸屏描述符使用了不受支持的 push/pop 项。"
+          }
+        }
+      }
+    },
+    "The touchscreen is not the first collection of the panel's descriptor; this layout is not supported yet.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "触摸屏集合不是描述符的第一个集合；此布局暂不支持。"
+          }
+        }
+      }
+    },
+    "The touchscreen collection has no input reports.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "触摸屏集合中没有输入报告。"
+          }
+        }
+      }
+    },
+    "(not connected)": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "（未连接）"
+          }
+        }
+      }
+    }
+  },
+  "version": "1.0"
+}

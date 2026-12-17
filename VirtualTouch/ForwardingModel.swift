@@ -27,9 +27,9 @@ enum PrivacyList {
 
     /// Checked before the app may create the virtual touchscreen. The list has had three names.
     static var postEvent: String {
-        if #available(macOS 27.3, *) { return "System & App Protection Override" }
-        if #available(macOS 27.0, *) { return "Device Control and Data Access" }
-        return "Accessibility"
+        if #available(macOS 27.3, *) { return String(localized: "System & App Protection Override") }
+        if #available(macOS 27.0, *) { return String(localized: "Device Control and Data Access") }
+        return String(localized: "Accessibility")
     }
 }
 
@@ -163,15 +163,15 @@ final class ForwardingModel {
 
     var statusText: String {
         switch status {
-        case .off: return "Touch is off"
-        case .on: return "Touch is on"
-        case .ready: return "Turning on…"
-        case .needsAccess: return "Needs permission"
-        case .touchUpIsRunning: return "Touch Up is in the way"
-        case .noTouchscreen: return "No touchscreen connected"
-        case .waitingForTouchscreen: return "Waiting for the touchscreen"
-        case .waitingForDisplay: return selectedDisplayID == nil ? "No display chosen" : "Waiting for the display"
-        case .failed: return "Couldn't turn on"
+        case .off: return String(localized: "Touch is off")
+        case .on: return String(localized: "Touch is on")
+        case .ready: return String(localized: "Turning on…")
+        case .needsAccess: return String(localized: "Needs permission")
+        case .touchUpIsRunning: return String(localized: "Touch Up is in the way")
+        case .noTouchscreen: return String(localized: "No touchscreen connected")
+        case .waitingForTouchscreen: return String(localized: "Waiting for the touchscreen")
+        case .waitingForDisplay: return selectedDisplayID == nil ? String(localized: "No display chosen") : String(localized: "Waiting for the display")
+        case .failed: return String(localized: "Couldn't turn on")
         }
     }
 
@@ -179,23 +179,23 @@ final class ForwardingModel {
         // A permission that is allowed while the app runs is not seen by it: the system gives
         // a process the answer it had at launch. So both notices say to reopen the app.
         if !hasAccess {
-            return Notice(text: "Allow Virtual Touch under Privacy & Security → \(PrivacyList.postEvent) so it can create the touchscreen, then quit and reopen Virtual Touch.",
+            return Notice(text: String(localized: "Allow Virtual Touch under Privacy & Security → \(PrivacyList.postEvent) so it can create the touchscreen, then quit and reopen Virtual Touch."),
                           action: .openPostEventSettings)
         }
         if inputMonitoring == .denied {
             return Notice(text: VTForwarder.inputMonitoringDeniedReason, action: .openInputMonitoringSettings)
         }
         if heldBack {
-            return Notice(text: "Touch was left off because Virtual Touch didn't shut down cleanly last time. Turn it on when you're ready.")
+            return Notice(text: String(localized: "Touch was left off because Virtual Touch didn't shut down cleanly last time. Turn it on when you're ready."))
         }
         switch status {
         case .touchUpIsRunning:
-            return Notice(text: "Touch Up is using the touchscreen. Quit it to turn touch on.", action: .quitTouchUp)
+            return Notice(text: String(localized: "Touch Up is using the touchscreen. Quit it to turn touch on."), action: .quitTouchUp)
         case .failed(let reason):
             return Notice(text: reason, isError: true,
                           action: reason == VTForwarder.inputMonitoringDeniedReason ? .openInputMonitoringSettings : nil)
         case .waitingForDisplay where selectedDisplayID == nil:
-            return Notice(text: "Choose the touchscreen's display in Settings.", action: .openSettings)
+            return Notice(text: String(localized: "Choose the touchscreen's display in Settings."), action: .openSettings)
         default:
             return nil
         }
@@ -268,7 +268,7 @@ final class ForwardingModel {
         let status = SMAppService.mainApp.status
         set(\.opensAtLogin, status == .enabled)
         if status == .requiresApproval {
-            set(\.loginItemNote, "Allow Virtual Touch under System Settings → General → Login Items.")
+            set(\.loginItemNote, String(localized: "Allow Virtual Touch under System Settings → General → Login Items."))
         } else if status == .enabled {
             set(\.loginItemNote, nil)
         }
@@ -347,7 +347,7 @@ final class ForwardingModel {
                     defaults.set(connected.name, forKey: "displayName")
                 }
             } else {
-                displays.append(Choice(id: chosen, name: rememberedDisplayName ?? "Display", isConnected: false))
+                displays.append(Choice(id: chosen, name: rememberedDisplayName ?? String(localized: "Display"), isConnected: false))
             }
         }
         set(\.displayChoices, displays)
@@ -372,7 +372,7 @@ final class ForwardingModel {
                     defaults.set(connected.name, forKey: "panelName")
                 }
             } else {
-                choices.append(Choice(id: chosen, name: rememberedPanelName ?? "Touchscreen", isConnected: false))
+                choices.append(Choice(id: chosen, name: rememberedPanelName ?? String(localized: "Touchscreen"), isConnected: false))
             }
         }
         set(\.panelChoices, choices)
@@ -406,7 +406,7 @@ final class ForwardingModel {
         // The marker goes on disk first. Without it a start that takes the login session down
         // would be repeated at the next login, so the app never starts by itself without one.
         if !marker.write(), !userAsked {
-            failure = "Couldn't prepare to turn touch on. Turn it on by hand."
+            failure = String(localized: "Couldn't prepare to turn touch on. Turn it on by hand.")
             return
         }
         var reason: NSString?
@@ -448,7 +448,7 @@ final class ForwardingModel {
     private func stayAwake(_ needed: Bool) {
         if needed, activity == nil {
             activity = ProcessInfo.processInfo.beginActivity(options: .userInitiatedAllowingIdleSystemSleep,
-                                                             reason: "Watching for the touchscreen")
+                                                             reason: String(localized: "Watching for the touchscreen"))
         } else if !needed, let held = activity {
             ProcessInfo.processInfo.endActivity(held)
             activity = nil
