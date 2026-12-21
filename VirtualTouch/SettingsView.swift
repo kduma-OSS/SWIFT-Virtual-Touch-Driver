@@ -15,7 +15,7 @@ struct SettingsView: View {
         VStack(alignment: .leading, spacing: 20) {
             header
 
-            section("Touchscreen", footer: model.isRunning ? "Turn touch off to change these." : nil) {
+            section("Touchscreen", footer: model.isRunning ? LocalizedStringKey("Turn touch off to change these.") : nil) {
                 row("Touchscreen", symbol: "hand.point.up.left") {
                     Picker("Touchscreen", selection: Binding(get: { model.selectedPanelID },
                                                              set: { model.choosePanel($0) })) {
@@ -40,7 +40,7 @@ struct SettingsView: View {
             }
             .disabled(model.isRunning)
 
-            section("Startup", footer: "Touch comes on when Virtual Touch opens and when the touchscreen is connected. After an unexpected shutdown it stays off until you turn it on.",
+            section("Startup", footer: LocalizedStringKey("Touch comes on when Virtual Touch opens and when the touchscreen is connected. After an unexpected shutdown it stays off until you turn it on."),
                     note: model.loginItemNote) {
                 row("Open at login", symbol: "arrow.right.to.line") {
                     Toggle("Open at login", isOn: Binding(get: { model.opensAtLogin },
@@ -57,8 +57,8 @@ struct SettingsView: View {
 
             // The two rows are named after the lists in System Settings they stand for.
             section("Diagnostics", footer: model.hasAccess && model.inputMonitoring == .allowed ? nil
-                        : "Virtual Touch sees a permission only after it is quit and reopened.") {
-                row(PrivacyList.postEvent, symbol: "lock.shield") {
+                        : LocalizedStringKey("Virtual Touch sees a permission only after it is quit and reopened.")) {
+                row(verbatim: PrivacyList.postEvent, symbol: "lock.shield") {
                     if model.hasAccess {
                         Label("Allowed", systemImage: "checkmark.circle.fill")
                             .foregroundStyle(.secondary)
@@ -68,7 +68,7 @@ struct SettingsView: View {
                     }
                 }
                 Divider()
-                row(PrivacyList.inputMonitoring, symbol: "keyboard") {
+                row(verbatim: PrivacyList.inputMonitoring, symbol: "keyboard") {
                     if model.inputMonitoring == .allowed {
                         Label("Allowed", systemImage: "checkmark.circle.fill")
                             .foregroundStyle(.secondary)
@@ -139,7 +139,7 @@ struct SettingsView: View {
     }
 
     /// A titled pane with its rows, and a caption under it.
-    private func section(_ title: String, footer: String? = nil, note: String? = nil,
+    private func section(_ title: LocalizedStringKey, footer: LocalizedStringKey? = nil, note: String? = nil,
                          @ViewBuilder rows: () -> some View) -> some View {
         VStack(alignment: .leading, spacing: 7) {
             Text(title)
@@ -173,13 +173,22 @@ struct SettingsView: View {
         }
     }
 
-    private func row(_ title: String, symbol: String, @ViewBuilder control: () -> some View) -> some View {
+    private func row(_ title: LocalizedStringKey, symbol: String, @ViewBuilder control: () -> some View) -> some View {
+        row(title: Text(title), symbol: symbol, control: control)
+    }
+
+    /// A row whose title is already localized, such as the name of a list in System Settings.
+    private func row(verbatim title: String, symbol: String, @ViewBuilder control: () -> some View) -> some View {
+        row(title: Text(verbatim: title), symbol: symbol, control: control)
+    }
+
+    private func row(title: Text, symbol: String, @ViewBuilder control: () -> some View) -> some View {
         HStack(spacing: 10) {
             Image(systemName: symbol)
                 .foregroundStyle(.secondary)
                 .frame(width: 22)
                 .accessibilityHidden(true)
-            Text(title)
+            title
                 .lineLimit(1)
                 .fixedSize()
             Spacer(minLength: 12)
@@ -189,6 +198,6 @@ struct SettingsView: View {
     }
 
     private func label(of choice: Choice) -> String {
-        choice.isConnected ? choice.name : "\(choice.name) (not connected)"
+        choice.isConnected ? choice.name : String(localized: "\(choice.name) (not connected)")
     }
 }

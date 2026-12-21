@@ -144,7 +144,8 @@ func exerciseMenuBar() -> Int32 {
     print("displays: " + NSScreen.screens.map { "\($0.localizedName) \($0.frame)" }.joined(separator: "; "))
     print("this app's windows: " + application.windows.map { "\($0.className) \($0.frame) on \($0.screen?.localizedName ?? "no screen")" }.joined(separator: "; "))
     print("icon \(anchor) on a screen whose usable part is \(visible); image \(button.image?.size ?? .zero), spoken \"\(button.accessibilityLabel() ?? "")\"")
-    check("the icon has its picture and its spoken name", button.image != nil && button.accessibilityLabel() == "Virtual Touch, Waiting for the touchscreen")
+    let waitingText = String(localized: "Waiting for the touchscreen")
+    check("the icon has its picture and its spoken name", button.image != nil && button.accessibilityLabel() == String(localized: "Virtual Touch, \(waitingText)"))
 
     press(bar)
     wait(0.3)

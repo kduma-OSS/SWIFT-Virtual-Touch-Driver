@@ -111,8 +111,8 @@ func quitIfAnotherCopyIsRunning() {
     let application = NSApplication.shared
     application.setActivationPolicy(.accessory)
     let alert = NSAlert()
-    alert.messageText = "Virtual Touch is already running"
-    alert.informativeText = "Quit the copy that is running from its menu bar icon, then open this one again."
+    alert.messageText = String(localized: "Virtual Touch is already running")
+    alert.informativeText = String(localized: "Quit the copy that is running from its menu bar icon, then open this one again.")
     application.activate(ignoringOtherApps: true)
     alert.runModal()
     exit(0)

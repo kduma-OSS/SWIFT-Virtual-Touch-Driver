@@ -140,11 +140,11 @@ struct NoticeView: View {
 
     private var tint: Color { notice.isError ? .red : .orange }
 
-    private func title(of action: Notice.Action) -> String {
+    private func title(of action: Notice.Action) -> LocalizedStringKey {
         switch action {
-        case .openPostEventSettings, .openInputMonitoringSettings: return "Open System Settings…"
-        case .quitTouchUp: return "Quit Touch Up"
-        case .openSettings: return "Open Settings…"
+        case .openPostEventSettings, .openInputMonitoringSettings: return LocalizedStringKey("Open System Settings…")
+        case .quitTouchUp: return LocalizedStringKey("Quit Touch Up")
+        case .openSettings: return LocalizedStringKey("Open Settings…")
         }
     }
 }

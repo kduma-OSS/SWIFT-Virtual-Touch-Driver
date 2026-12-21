@@ -121,7 +121,7 @@ static const uint64_t kTouchNoticeInterval = 125 * NSEC_PER_MSEC;
         id product = (__bridge id)IOHIDDeviceGetProperty(device, CFSTR(kIOHIDProductKey));
         NSString *name = [product isKindOfClass:NSString.class]
             ? [product stringByTrimmingCharactersInSet:NSCharacterSet.whitespaceAndNewlineCharacterSet] : @"";
-        panel.name = name.length ? name : @"Touchscreen";
+        panel.name = name.length ? name : NSLocalizedString(@"Touchscreen", nil);
         panel.vendorID = IntegerProperty(device, CFSTR(kIOHIDVendorIDKey));
         panel.productID = IntegerProperty(device, CFSTR(kIOHIDProductIDKey));
         panel.locationID = IntegerProperty(device, CFSTR(kIOHIDLocationIDKey));
@@ -149,7 +149,7 @@ static const uint64_t kTouchNoticeInterval = 125 * NSEC_PER_MSEC;
 }
 
 + (NSString *)inputMonitoringDeniedReason {
-    return @"Virtual Touch isn't allowed to read the touchscreen. Allow it under Privacy & Security → Input Monitoring, then quit and reopen Virtual Touch.";
+    return NSLocalizedString(@"Virtual Touch isn't allowed to read the touchscreen. Allow it under Privacy & Security → Input Monitoring, then quit and reopen Virtual Touch.", nil);
 }
 
 #pragma mark - Start and stop
@@ -157,10 +157,10 @@ static const uint64_t kTouchNoticeInterval = 125 * NSEC_PER_MSEC;
 - (BOOL)startWithPanel:(VTPanel *)panel displayUUID:(NSString *)displayUUID reason:(NSString **)reason {
     NSString *failure = nil;
     if (self.running) {
-        failure = @"Already forwarding.";
+        failure = NSLocalizedString(@"Already forwarding.", nil);
     } else if ([[NSUUID alloc] initWithUUIDString:displayUUID] == nil) {
         // WindowServer asserts on anything but a well-formed UUID string.
-        failure = @"The display has no valid identifier.";
+        failure = NSLocalizedString(@"The display has no valid identifier.", nil);
     } else {
         failure = [self openPanel:panel];
         if (!failure) failure = [self createVirtualTouchscreenForDisplayUUID:displayUUID];
@@ -198,21 +198,21 @@ static const uint64_t kTouchNoticeInterval = 125 * NSEC_PER_MSEC;
     // The system's refusal has its own code, and its own way out.
     if (result == kIOReturnNotPermitted) return VTForwarder.inputMonitoringDeniedReason;
     if (result != kIOReturnSuccess) {
-        return [NSString stringWithFormat:@"Couldn't open the touchscreen (%#x). Another app may be using it.", result];
+        return [NSString stringWithFormat:NSLocalizedString(@"Couldn't open the touchscreen (%#x). Another app may be using it.", nil), result];
     }
 
     NSSet *devices = CFBridgingRelease(IOHIDManagerCopyDevices(_manager));
     if (devices.count != 1) {
-        return devices.count == 0 ? @"The panel is not connected." : @"More than one device matches this panel.";
+        return devices.count == 0 ? NSLocalizedString(@"The panel is not connected.", nil) : NSLocalizedString(@"More than one device matches this panel.", nil);
     }
     IOHIDDeviceRef device = (__bridge IOHIDDeviceRef)devices.anyObject;
-    if (IsVirtual(device)) return @"This is a virtual device, not a panel.";
+    if (IsVirtual(device)) return NSLocalizedString(@"This is a virtual device, not a panel.", nil);
 
     id descriptor = (__bridge id)IOHIDDeviceGetProperty(device, CFSTR(kIOHIDReportDescriptorKey));
-    if (![descriptor isKindOfClass:NSData.class]) return @"The panel does not expose its report descriptor.";
+    if (![descriptor isKindOfClass:NSData.class]) return NSLocalizedString(@"The panel does not expose its report descriptor.", nil);
     NSString *descriptorFailure = nil;
     VTTouchDescriptor *touch = [VTTouchDescriptor touchDescriptorFromReportDescriptor:descriptor reason:&descriptorFailure];
-    if (!touch) return descriptorFailure ?: @"The panel's descriptor is not supported.";
+    if (!touch) return descriptorFailure ?: NSLocalizedString(@"The panel's descriptor is not supported.", nil);
     self.inputReportLengths = touch.inputReportLengths;
     self.touchLayout = touch;
     _touchDescriptor = touch.data;
@@ -248,7 +248,7 @@ static const uint64_t kTouchNoticeInterval = 125 * NSEC_PER_MSEC;
     };
     _virtualDevice = IOHIDUserDeviceCreateWithProperties(kCFAllocatorDefault, (__bridge CFDictionaryRef)properties, 0);
     if (!_virtualDevice) {
-        return @"macOS refused to create the virtual touchscreen. Check the app's permission and signature.";
+        return NSLocalizedString(@"macOS refused to create the virtual touchscreen. Check the app's permission and signature.", nil);
     }
 
     IOHIDUserDeviceRegisterGetReportBlock(_virtualDevice, ^IOReturn(IOHIDReportType type, uint32_t reportID, uint8_t *report, CFIndex *reportLength) {
@@ -341,7 +341,7 @@ static const uint64_t kTouchNoticeInterval = 125 * NSEC_PER_MSEC;
     dispatch_async(dispatch_get_main_queue(), ^{
         if (!self.running) return;
         [self stop];
-        if (self.stoppedHandler) self.stoppedHandler(@"The panel was disconnected.");
+        if (self.stoppedHandler) self.stoppedHandler(NSLocalizedString(@"The panel was disconnected.", nil));
     });
 }
 

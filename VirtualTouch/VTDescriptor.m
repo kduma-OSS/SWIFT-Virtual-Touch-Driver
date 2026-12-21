@@ -67,7 +67,7 @@ static BOOL ReadAxis(VTAxis axis, const uint8_t *report, NSUInteger length, CGFl
 }
 
 - (NSString *)layoutDescription {
-    if (!_layoutUnderstood) return @"finger layout not understood; reports are passed on unchanged";
+    if (!_layoutUnderstood) return NSLocalizedString(@"finger layout not understood; reports are passed on unchanged", nil);
     NSMutableString *text = [NSMutableString stringWithFormat:@"report %u: %lu finger slots, contact count at byte %lu; slots [tip byte/mask, id byte]:",
                              _touchReportID, (unsigned long)_slotCount, (unsigned long)_contactCountByte];
     for (NSUInteger i = 0; i < _slotCount; i++) {
@@ -224,7 +224,7 @@ static BOOL ReadAxis(VTAxis axis, const uint8_t *report, NSUInteger length, CGFl
     VTFingerSlot slots[32]; NSUInteger slotCount = 0;
     NSInteger pendingTipBit = -1, contactCountBit = -1;
     uint32_t layoutReportID = 0; BOOL layoutValid = YES;
-    NSString *failure = @"The panel's descriptor has no touchscreen collection.";
+    NSString *failure = NSLocalizedString(@"The panel's descriptor has no touchscreen collection.", nil);
 
     NSUInteger i = 0;
     while (i < length) {
@@ -249,7 +249,7 @@ static BOOL ReadAxis(VTAxis axis, const uint8_t *report, NSUInteger length, CGFl
             else if (tag == 8) reportID = value;
             else if (tag == 9) reportCount = value;
             else if (tag == 10 || tag == 11) {
-                failure = @"The panel's descriptor uses push/pop items, which are not supported.";
+                failure = NSLocalizedString(@"The panel's descriptor uses push/pop items, which are not supported.", nil);
                 break;
             }
         } else if (type == 2) {         // local
@@ -260,7 +260,7 @@ static BOOL ReadAxis(VTAxis axis, const uint8_t *report, NSUInteger length, CGFl
                     insideTouchScreen = (value == 1 && usagePage == 0x0D && hasUsage && usage == 0x04);
                     if (insideTouchScreen && topLevelStart != 0) {
                         // Global items set by the collections before it would be lost by the cut.
-                        failure = @"The touchscreen is not the first collection of the panel's descriptor; this layout is not supported yet.";
+                        failure = NSLocalizedString(@"The touchscreen is not the first collection of the panel's descriptor; this layout is not supported yet.", nil);
                         break;
                     }
                 }
@@ -278,7 +278,7 @@ static BOOL ReadAxis(VTAxis axis, const uint8_t *report, NSUInteger length, CGFl
                             lengths[identifier] = @(byteCount + (identifier.unsignedIntValue != 0 ? 1 : 0));
                         }
                         result.inputReportLengths = lengths;
-                        if (lengths.count == 0) { failure = @"The touchscreen collection has no input reports."; break; }
+                        if (lengths.count == 0) { failure = NSLocalizedString(@"The touchscreen collection has no input reports.", nil); break; }
                         if (layoutValid && slotCount > 0 && contactCountBit >= 0 && contactCountBit % 8 == 0) {
                             NSUInteger header = layoutReportID != 0 ? 1 : 0;
                             for (NSUInteger s = 0; s < slotCount; s++) {
