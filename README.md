@@ -122,8 +122,6 @@ Settings shows how many reports have been passed on since touch was turned on, w
 
 `VirtualTouch --snapshot <folder>` photographs the panel and the settings window in each of their states into PNG files, without touching a device or a preference. They are the app's own windows on a painted desktop, so the glass in them is real; add `desktop` to photograph them on your desktop picture as well, and `-NSGlassTintAmount 0` or `1` to pick an end of the Liquid Glass setting. The windows are not in front while they are photographed, so a switch that is on is drawn grey.
 
-Started with other arguments, the binary runs the original command-line experiment in `LegacyCLI.m`. Its `data` variant passes `displayUUID` as raw data, which crashes the window server. Do not use it on a session you care about.
-
 ## Known limits
 
 - Only one panel has been tested.
@@ -133,3 +131,11 @@ Started with other arguments, the binary runs the original command-line experime
 ## Background
 
 Virtual Touch grew out of work on [Touch Up](https://github.com/shueber/Touch-Up), which makes touchscreens usable on macOS by turning touches into pointer events. Virtual Touch takes the other route and lets macOS handle the touches itself.
+
+## License
+
+Copyright © 2026 Krystian Duma
+
+Virtual Touch is free software: you can redistribute it and/or modify it under the terms of the GNU General Public License as published by the Free Software Foundation, either version 3 of the License, or (at your option) any later version. Anyone who distributes a modified version, as source or as a built app, has to make its source available under the same license.
+
+Virtual Touch is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the [GNU General Public License](LICENSE) for more details.

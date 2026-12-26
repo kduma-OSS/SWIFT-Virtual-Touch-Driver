@@ -10,8 +10,8 @@
 #import <mach/mach_time.h>
 #import <time.h>
 
-// Same identity as the command-line experiment that was verified on hardware.
-static NSString * const kVirtualProductName = @"Virtual Touch Test";
+// What the virtual touchscreen is called in System Information and the IORegistry.
+static NSString * const kVirtualProductName = @"Virtual Touch";
 static NSString * const kVirtualTransport = @"Virtual";
 
 @interface VTPanel ()
@@ -241,7 +241,7 @@ static const uint64_t kTouchNoticeInterval = 125 * NSEC_PER_MSEC;
         @kIOHIDProductIDKey: @0x7E57,
         @kIOHIDLocationIDKey: @0x7E570001,
         @kIOHIDProductKey: kVirtualProductName,
-        @kIOHIDManufacturerKey: @"Touch Up experiment",
+        @kIOHIDManufacturerKey: @"Virtual Touch",
         @kIOHIDTransportKey: kVirtualTransport,
         // Must be a string: WindowServer crashes on any other class.
         @"displayUUID": [displayUUID copy],

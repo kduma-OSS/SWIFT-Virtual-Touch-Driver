@@ -1,7 +1,6 @@
 import AppKit
 
-// With arguments the app behaves as the original command-line experiment, so scripted tests
-// keep working; without them it is a menu bar app.
+// Without arguments the app is a menu bar app; the arguments below run its tests instead.
 
 func hexData(atPath path: String) -> Data? {
     guard let text = try? String(contentsOfFile: path, encoding: .utf8) else { return nil }
@@ -125,10 +124,6 @@ if arguments.count == 4 || arguments.count == 5, arguments[1] == "--selftest" {
     exit(MainActor.assumeIsolated { writeSnapshots(to: arguments[2], options: Array(arguments.dropFirst(3))) })
 } else if arguments.count >= 2, arguments[1] == "--exercise-menu" {
     exit(MainActor.assumeIsolated { exerciseMenuBar() })
-} else if arguments.count > 1, !arguments[1].hasPrefix("-") {
-    let argv = UnsafeMutableRawPointer(CommandLine.unsafeArgv)
-        .assumingMemoryBound(to: UnsafePointer<CChar>.self)
-    exit(VTLegacyMain(CommandLine.argc, argv))
 } else {
     MainActor.assumeIsolated {
         quitIfAnotherCopyIsRunning()
